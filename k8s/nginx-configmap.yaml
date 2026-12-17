@@ -1,0 +1,49 @@
+apiVersion: v1
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name localhost;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://python-backend:5055;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+
+        location /health {
+            proxy_pass http://python-backend:5055/health;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Kubernetes Homework - AFCJWT</title>
+    </head>
+    <body>
+      <h1>Kubernetes Homework - AFCJWT</h1>
+      <button onclick="callApi('/api/message')">Get Message</button>
+      <button onclick="callApi('/api/info')">Get Backend Info</button>
+      <button onclick="callApi('/api/compute?seconds=5')">Run Compute (5s)</button>
+      <pre id="output">Click a button...</pre>
+      <script>
+        async function callApi(url) {
+          document.getElementById('output').textContent = 'Loading...';
+          const res = await fetch(url);
+          document.getElementById('output').textContent = JSON.stringify(await res.json(), null, 2);
+        }
+      </script>
+    </body>
+    </html>
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: nginx-config
+  namespace: afcjwt
